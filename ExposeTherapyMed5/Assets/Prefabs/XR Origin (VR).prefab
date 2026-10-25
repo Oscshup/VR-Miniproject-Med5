@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4748328230819234299}
   - component: {fileID: 7028413507636263372}
   - component: {fileID: 3720710205342432993}
+  - component: {fileID: 5512783904127736115}
   m_Layer: 0
   m_Name: XR Origin (VR)
   m_TagString: Untagged
@@ -65,6 +66,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Inputs.InputActionManager
   m_ActionAssets:
   - {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+--- !u!114 &5512783904127736115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 91290108717671222}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2450df12189f4140867bd1ee1a593772, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeadsetGrounding
+  spawnPoint: {fileID: 0}
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  maxStepHeight: 0.3
+  footRadius: 0.1
+  gravity: 9.81
+  respawnFallDistance: 10
 --- !u!1 &3883685095173409158
 GameObject:
   m_ObjectHideFlags: 0
