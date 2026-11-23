@@ -30,6 +30,18 @@ public class HeadsetGrounding : MonoBehaviour
     [Tooltip("Send the player back to the spawn point after falling this far (meters). 0 = never.")]
     public float respawnFallDistance = 10f;
 
+    [Tooltip("Place the player at the spawn point when the scene starts. A LevelManager turns this off and places the player itself.")]
+    public bool placeOnStart = true;
+
+    /// <summary>While paused the player's height is left alone (used by the pause screen).</summary>
+    public bool Paused { get; set; }
+
+    /// <summary>True while the player is falling.</summary>
+    public bool IsFalling => falling;
+
+    /// <summary>How far the player has fallen so far (player meters).</summary>
+    public float FallDistance => falling ? (fallStartY - transform.position.y) / Scale : 0f;
+
     XROrigin origin;
     Vector3 startPosition;
     float verticalSpeed;
@@ -48,11 +60,12 @@ public class HeadsetGrounding : MonoBehaviour
 
     void LateUpdate()
     {
-        if (origin.Camera == null) return;
+        if (origin.Camera == null || Paused) return;
 
         // Wait until the headset is tracking before placing the player.
         if (!placed)
         {
+            if (!placeOnStart) { placed = true; return; }
             if (Time.timeSinceLevelLoad < 0.5f) return;
             Respawn();
             placed = true;
@@ -92,7 +105,8 @@ public class HeadsetGrounding : MonoBehaviour
             Respawn();
     }
 
-    void Land()
+    /// <summary>Stops any fall in progress.</summary>
+    public void Land()
     {
         verticalSpeed = 0f;
         falling = false;
@@ -117,8 +131,8 @@ public class HeadsetGrounding : MonoBehaviour
         transform.position = new Vector3(p.x, y, p.z);
     }
 
-    /// <summary>Finds the highest standable surface under the head, starting at height topY.</summary>
-    bool FindGround(Vector3 head, float topY, out float groundY)
+    /// <summary>Finds the highest standable surface under a point, starting at height topY.</summary>
+    public bool FindGround(Vector3 head, float topY, out float groundY)
     {
         groundY = 0f;
         float radius = footRadius * Scale;

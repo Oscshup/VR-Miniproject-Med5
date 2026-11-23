@@ -58,15 +58,65 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 9c93ea4d4073af945965a6d7b58d8189, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 4966070077448784250}
+      addedObject: {fileID: 6275426030487360368}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 9c93ea4d4073af945965a6d7b58d8189, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3132750657316451162}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 9c93ea4d4073af945965a6d7b58d8189, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2060437237339646796}
   m_SourcePrefab: {fileID: 100100000, guid: 9c93ea4d4073af945965a6d7b58d8189, type: 3}
 --- !u!1 &8084049815041193035 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 9c93ea4d4073af945965a6d7b58d8189, type: 3}
   m_PrefabInstance: {fileID: 9003040524346231066}
   m_PrefabAsset: {fileID: 0}
---- !u!111 &4966070077448784250
-Animation:
+--- !u!95 &6275426030487360368
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8084049815041193035}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 85607410f9dbf9a4183eee56e02c9e95, type: 2}
+  m_CullingMode: 1
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &3132750657316451162
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8084049815041193035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a253656c5f750248978ae62f2dc8ee4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BirdCircleFlight
+  center: {fileID: 0}
+  radius: 80
+  speed: 50
+  clockwise: 0
+  startAngle: 0
+  bobHeight: 4
+  bobSpeed: 0.2
+  bankAngle: 15
+  modelYawOffset: 180
+  randomizeWingFlap: 1
+--- !u!82 &2060437237339646796
+AudioSource:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -74,10 +124,163 @@ Animation:
   m_GameObject: {fileID: 8084049815041193035}
   m_Enabled: 1
   serializedVersion: 4
-  m_Animation: {fileID: -623603649343465320, guid: 9c93ea4d4073af945965a6d7b58d8189, type: 3}
-  m_Animations: []
-  m_WrapMode: 0
-  m_PlayAutomatically: 1
-  m_AnimatePhysics: 0
-  m_UpdateMode: 0
-  m_CullingType: 0
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: 1c087255966e0f648a3837ddeb84ffda, type: 3}
+  m_PlayOnAwake: 1
+  m_Volume: 0.6
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 0
+  MinDistance: 34
+  MaxDistance: 450
+  Pan2D: 0
+  rolloffMode: 2
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.075555556
+      value: 1
+      inSlope: -4.7268906
+      outSlope: -4.7268906
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.10577778
+      value: 0.71428573
+      inSlope: -7.13857
+      outSlope: -7.13857
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.14808889
+      value: 0.5102041
+      inSlope: -3.6421275
+      outSlope: -3.6421275
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.20732445
+      value: 0.3644315
+      inSlope: -1.8582282
+      outSlope: -1.8582282
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.2902542
+      value: 0.2603082
+      inSlope: -0.94807583
+      outSlope: -0.94807583
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.4063559
+      value: 0.18593444
+      inSlope: -0.48371208
+      outSlope: -0.48371208
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.56889826
+      value: 0.13281031
+      inSlope: -0.24679187
+      outSlope: -0.24679187
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.7964575
+      value: 0.09486452
+      inSlope: -0.31640935
+      outSlope: -0.31640935
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: -0.46606743
+      outSlope: -0.46606743
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.16666667
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
