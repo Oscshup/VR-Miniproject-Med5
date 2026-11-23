@@ -676,8 +676,8 @@ MonoBehaviour:
   finishHoldSeconds: 2
   levelCompleteSeconds: 3
   fadeSeconds: 0.4
-  panelDistance: 1.2
-  panelWidth: 0.7
+  panelDistance: 1.9
+  panelWidth: 28
   startTitle: Welcome
   startBody: 'Stand where you have about {0:0.0} m of free floor in front of you.
 
@@ -1554,6 +1554,10 @@ PrefabInstance:
     - target: {fileID: 899006165397385557, guid: 490aff52c4adc4142aec03125d6b03d8, type: 3}
       propertyPath: m_Name
       value: Apartment (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5128197834418421794, guid: 490aff52c4adc4142aec03125d6b03d8, type: 3}
+      propertyPath: m_Convex
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
