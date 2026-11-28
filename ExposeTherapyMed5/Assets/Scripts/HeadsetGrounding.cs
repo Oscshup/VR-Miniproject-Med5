@@ -1,156 +1,107 @@
 using Unity.XR.CoreUtils;
 using UnityEngine;
 
-/// <summary>
-/// Room-scale walking: the player walks physically with the headset, and the body
-/// follows the head. The floor under the headset decides the height, so you can
-/// stand on roofs and walk on the plank. Step out over an edge and you fall.
-/// Put this on the XR Origin.
-///
-/// The XR Origin may be scaled up to make the player bigger. All distances below
-/// are in "player meters" and are multiplied by that scale automatically.
-/// </summary>
+// HeadsetGrounding makes the player stand on the roofs and on the plank.
+//
+// The player walks in real life with the headset on. Every frame we look down under the
+// headset to find the floor:
+//  - If the floor is a little higher (like a step), we step up onto it.
+//  - If there is no floor under the headset, the player falls (with gravity).
+//
+// Put this script on the XR Origin. The XR Origin should have scale 1 (1 unit = 1 meter).
 [RequireComponent(typeof(XROrigin))]
 public class HeadsetGrounding : MonoBehaviour
 {
-    [Tooltip("Where the player starts and respawns. If empty, the XR Origin's start position is used.")]
-    public Transform spawnPoint;
-
-    [Tooltip("Layers you can stand on.")]
+    [Tooltip("Layers the player can stand on.")]
     public LayerMask groundLayers = ~0;
 
-    [Tooltip("How high you can step up without falling (meters).")]
+    [Tooltip("How high (m) the player can step up without falling.")]
     public float maxStepHeight = 0.3f;
 
-    [Tooltip("Radius of the 'foot' under the headset. Larger = harder to slip through small gaps.")]
+    [Tooltip("Size (m) of the 'foot' under the headset. Bigger = harder to slip off the plank.")]
     public float footRadius = 0.1f;
 
     public float gravity = 9.81f;
 
-    [Tooltip("Send the player back to the spawn point after falling this far (meters). 0 = never.")]
-    public float respawnFallDistance = 10f;
-
-    [Tooltip("Place the player at the spawn point when the scene starts. A LevelManager turns this off and places the player itself.")]
-    public bool placeOnStart = true;
-
-    /// <summary>While paused the player's height is left alone (used by the pause screen).</summary>
-    public bool Paused { get; set; }
-
-    /// <summary>True while the player is falling.</summary>
-    public bool IsFalling => falling;
-
-    /// <summary>How far the player has fallen so far (player meters).</summary>
-    public float FallDistance => falling ? (fallStartY - transform.position.y) / Scale : 0f;
+    // The LevelManager sets this to true while the pause screen is open, so the player can't fall.
+    [HideInInspector] public bool paused;
 
     XROrigin origin;
-    Vector3 startPosition;
-    float verticalSpeed;
-    bool falling;
-    float fallStartY;
-    bool placed;
-
-    // Player size: 1 = normal, 10 = ten times bigger.
-    float Scale => transform.localScale.y;
+    float fallSpeed;
 
     void Awake()
     {
         origin = GetComponent<XROrigin>();
-        startPosition = transform.position;
     }
 
     void LateUpdate()
     {
-        if (origin.Camera == null || Paused) return;
-
-        // Wait until the headset is tracking before placing the player.
-        if (!placed)
-        {
-            if (!placeOnStart) { placed = true; return; }
-            if (Time.timeSinceLevelLoad < 0.5f) return;
-            Respawn();
-            placed = true;
-            return;
-        }
+        if (paused || origin.Camera == null) return;
 
         Vector3 head = origin.Camera.transform.position;
         float feetY = transform.position.y;
-        bool hasGround = FindGround(head, feetY + maxStepHeight * Scale, out float groundY);
 
-        // Ground within step height (or just below): stand on it.
-        if (hasGround && groundY >= feetY - 0.05f * Scale)
+        // Look for floor under the head, starting one step above the feet.
+        bool foundFloor = FindGround(head, feetY + maxStepHeight, out float floorY);
+
+        // Floor at our feet or a step up: stand on it.
+        if (foundFloor && floorY >= feetY - 0.05f)
         {
-            SetFeetY(groundY);
-            Land();
+            SetFeetHeight(floorY);
+            fallSpeed = 0f;
             return;
         }
 
-        // Nothing under the headset: fall.
-        if (!falling)
+        // No floor right under us: fall.
+        fallSpeed += gravity * Time.deltaTime;
+        float newFeetY = feetY - fallSpeed * Time.deltaTime;
+
+        // Land when we reach the floor below.
+        if (foundFloor && newFeetY <= floorY)
         {
-            falling = true;
-            fallStartY = feetY;
+            newFeetY = floorY;
+            fallSpeed = 0f;
         }
-        verticalSpeed += gravity * Scale * Time.deltaTime;
-        float newY = feetY - verticalSpeed * Time.deltaTime;
+        SetFeetHeight(newFeetY);
+    }
 
-        if (hasGround && newY <= groundY)
+    public void StopFalling()
+    {
+        fallSpeed = 0f;
+    }
+
+    // Finds the highest floor under a point, starting at the height fromHeight.
+    // We use a small sphere instead of a thin ray, so the player doesn't fall through tiny gaps.
+    public bool FindGround(Vector3 point, float fromHeight, out float floorY)
+    {
+        floorY = 0f;
+        Vector3 start = new Vector3(point.x, fromHeight + footRadius, point.z);
+        RaycastHit[] hits = Physics.SphereCastAll(start, footRadius, Vector3.down, 5000f, groundLayers, QueryTriggerInteraction.Ignore);
+
+        float closest = float.MaxValue;
+        foreach (RaycastHit hit in hits)
         {
-            SetFeetY(groundY);
-            Land();
-            return;
-        }
+            // Skip the player's own colliders and things that can be picked up (they have a Rigidbody).
+            if (hit.collider.transform.IsChildOf(transform)) continue;
+            if (hit.collider.attachedRigidbody != null) continue;
+            // Skip things the sphere already touches at the start.
+            if (hit.distance <= 0f) continue;
 
-        SetFeetY(newY);
-        if (respawnFallDistance > 0f && fallStartY - newY > respawnFallDistance * Scale)
-            Respawn();
-    }
-
-    /// <summary>Stops any fall in progress.</summary>
-    public void Land()
-    {
-        verticalSpeed = 0f;
-        falling = false;
-    }
-
-    /// <summary>Moves the player so the headset is above the spawn point, standing on the floor there.</summary>
-    public void Respawn()
-    {
-        Vector3 target = spawnPoint != null ? spawnPoint.position : startPosition;
-        Vector3 head = origin.Camera.transform.position;
-        transform.position += new Vector3(target.x - head.x, 0f, target.z - head.z);
-
-        // Stand on the highest surface below the spawn point.
-        Vector3 from = new Vector3(target.x, target.y, target.z);
-        SetFeetY(FindGround(from, target.y, out float groundY) ? groundY : target.y);
-        Land();
-    }
-
-    void SetFeetY(float y)
-    {
-        Vector3 p = transform.position;
-        transform.position = new Vector3(p.x, y, p.z);
-    }
-
-    /// <summary>Finds the highest standable surface under a point, starting at height topY.</summary>
-    public bool FindGround(Vector3 head, float topY, out float groundY)
-    {
-        groundY = 0f;
-        float radius = footRadius * Scale;
-        Vector3 start = new Vector3(head.x, topY + radius, head.z);
-        RaycastHit[] hits = Physics.SphereCastAll(start, radius, Vector3.down, 5000f,
-            groundLayers, QueryTriggerInteraction.Ignore);
-
-        float best = float.MaxValue;
-        foreach (RaycastHit h in hits)
-        {
-            // Skip things that move (grabbable objects, the player itself) and overlaps at the start.
-            if (h.collider.attachedRigidbody != null || h.distance <= 0f) continue;
-            if (h.distance < best)
+            if (hit.distance < closest)
             {
-                best = h.distance;
-                groundY = h.point.y;
+                closest = hit.distance;
+                floorY = hit.point.y;
             }
         }
-        return best < float.MaxValue;
+        return closest < float.MaxValue;
+    }
+
+    void SetFeetHeight(float y)
+    {
+        Vector3 position = transform.position;
+        if (Mathf.Approximately(position.y, y)) return;
+
+        transform.position = new Vector3(position.x, y, position.z);
+        Physics.SyncTransforms(); // so the CharacterController (joystick movement) moves with us
     }
 }

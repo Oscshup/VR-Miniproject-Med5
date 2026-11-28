@@ -1,19 +1,18 @@
 using UnityEngine;
 
-/// <summary>
-/// Makes a bird (or flock) fly in a circle, banking into the turn.
-/// The bird's position in the scene is the center of the circle,
-/// unless a Center transform is set. Select the bird to see its circle in the Scene view.
-/// </summary>
+// BirdCircleFlight makes a bird (or a flock) fly around in a circle.
+// The bird's start position is the middle of the circle.
+// It also tilts into the turn and goes a little up and down, so it looks more natural.
+// Select the bird in the Scene view to see its circle.
 public class BirdCircleFlight : MonoBehaviour
 {
-    [Tooltip("Center of the circle. If empty, the bird's start position is used.")]
+    [Tooltip("Middle of the circle. If empty, the bird's start position is used.")]
     public Transform center;
 
-    [Tooltip("Circle radius (world meters).")]
+    [Tooltip("Size of the circle (m).")]
     public float radius = 80f;
 
-    [Tooltip("Flying speed along the circle (world meters per second).")]
+    [Tooltip("Flying speed (m per second).")]
     public float speed = 50f;
 
     [Tooltip("Fly clockwise (seen from above).")]
@@ -22,34 +21,32 @@ public class BirdCircleFlight : MonoBehaviour
     [Tooltip("Where on the circle the bird starts (degrees).")]
     [Range(0f, 360f)] public float startAngle;
 
-    [Tooltip("How far the bird drifts up and down while flying (world meters).")]
+    [Tooltip("How much the bird goes up and down (m).")]
     public float bobHeight = 4f;
 
-    [Tooltip("Up-and-down cycles per second.")]
+    [Tooltip("How fast it goes up and down.")]
     public float bobSpeed = 0.2f;
 
     [Tooltip("How much the bird tilts into the turn (degrees).")]
     public float bankAngle = 15f;
 
-    [Tooltip("Turn the model if it flies sideways or backwards (degrees). The bird model faces -Z, so 180.")]
+    [Tooltip("Turns the model if it flies sideways or backwards. Our bird model faces backwards, so 180.")]
     public float modelYawOffset = 180f;
 
-    [Tooltip("Start the wing animation at a random point so birds don't flap in sync.")]
-    public bool randomizeWingFlap = true;
-
-    Vector3 centerPos;
+    Vector3 centerPosition;
     float angle;
 
     void Start()
     {
-        centerPos = center != null ? center.position : transform.position;
+        centerPosition = center != null ? center.position : transform.position;
         angle = startAngle;
 
+        // Start the wing animation at a random time, so the birds don't flap at the same time.
         Animator animator = GetComponent<Animator>();
-        if (animator != null && randomizeWingFlap)
+        if (animator != null)
             animator.Play(0, 0, Random.value);
 
-        // Birdsong (if any) starts at a random point with a slightly different pitch per flock.
+        // Start the bird song at a random time with a slightly different pitch.
         AudioSource song = GetComponent<AudioSource>();
         if (song != null && song.clip != null)
         {
@@ -57,39 +54,37 @@ public class BirdCircleFlight : MonoBehaviour
             song.pitch = Random.Range(0.92f, 1.08f);
             if (!song.isPlaying) song.Play();
         }
-
-        Move(0f);
     }
 
-    void Update() => Move(Time.deltaTime);
-
-    void Move(float deltaTime)
+    void Update()
     {
+        // How many degrees we move this frame: speed / radius gives radians per second.
         float direction = clockwise ? -1f : 1f;
-        angle += direction * speed / Mathf.Max(radius, 0.01f) * Mathf.Rad2Deg * deltaTime;
+        angle += direction * speed / radius * Mathf.Rad2Deg * Time.deltaTime;
         float a = angle * Mathf.Deg2Rad;
 
-        Vector3 fromCenter = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-        float bob = Mathf.Sin((Time.time * bobSpeed + startAngle / 360f) * Mathf.PI * 2f) * bobHeight;
-        transform.position = centerPos + fromCenter * radius + Vector3.up * bob;
+        // Position on the circle, plus a little up and down.
+        Vector3 outFromCenter = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+        float bob = Mathf.Sin(Time.time * bobSpeed * 2f * Mathf.PI + a) * bobHeight;
+        transform.position = centerPosition + outFromCenter * radius + Vector3.up * bob;
 
-        // Face along the circle, and tilt the "up" toward the center to bank into the turn.
+        // Look along the circle and tilt toward the middle.
         Vector3 forward = direction * new Vector3(-Mathf.Sin(a), 0f, Mathf.Cos(a));
-        Vector3 up = Vector3.up - fromCenter * Mathf.Tan(bankAngle * Mathf.Deg2Rad);
+        Vector3 up = Vector3.up - outFromCenter * Mathf.Tan(bankAngle * Mathf.Deg2Rad);
         transform.rotation = Quaternion.LookRotation(forward, up) * Quaternion.Euler(0f, modelYawOffset, 0f);
     }
 
+    // Draws the circle in the Scene view.
     void OnDrawGizmosSelected()
     {
-        Vector3 c = Application.isPlaying ? centerPos : (center != null ? center.position : transform.position);
+        Vector3 c = Application.isPlaying ? centerPosition : (center != null ? center.position : transform.position);
         Gizmos.color = Color.cyan;
-        Vector3 prev = c + Vector3.right * radius;
-        for (int i = 1; i <= 64; i++)
+        for (int i = 0; i < 64; i++)
         {
-            float a = i / 64f * Mathf.PI * 2f;
-            Vector3 next = c + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * radius;
-            Gizmos.DrawLine(prev, next);
-            prev = next;
+            float a1 = i / 64f * Mathf.PI * 2f;
+            float a2 = (i + 1) / 64f * Mathf.PI * 2f;
+            Gizmos.DrawLine(c + new Vector3(Mathf.Cos(a1), 0f, Mathf.Sin(a1)) * radius,
+                            c + new Vector3(Mathf.Cos(a2), 0f, Mathf.Sin(a2)) * radius);
         }
     }
 }
